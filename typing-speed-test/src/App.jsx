@@ -1,9 +1,10 @@
-import './App.css'
+import Input from './components/fetchQuote'
 
 function App() {
 
   return (
     <>
+    <Input />
     </>
   )
 }
