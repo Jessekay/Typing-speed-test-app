@@ -6,6 +6,8 @@ export default function Typing() {
   const [quote, setQuote] = useState(null);
   const [error, setErrorMessage] = useState("");
   const [text, setText] = useState("");
+  const [timeLeft, setTimeLeft] = useState(60);
+  const [isRunning, setIsRunning] = useState(false);
 
   async function getQuote() {
     setLoading(true);
@@ -31,6 +33,19 @@ export default function Typing() {
     getQuote();
   }, [])
 
+  useEffect(() => {
+    if(isRunning !== false) return
+
+    const id = setInterval(() => {
+      setTimeLeft((t) => t-1)
+    }, 1000)
+    return () => clearInterval(id)
+  }, [isRunning])
+
+  useEffect(() => {
+    if (timeLeft === 0) setIsRunning(false)
+  }, [timeLeft])
+
   if (loading)
     return (
       <p>Loading...</p>
@@ -45,23 +60,27 @@ export default function Typing() {
         </div>
       </>
     )
+    const isFinished = timeLeft === 0;
 
-    const handleOnChange = (e) => (setText(e.target.value))
+    const handleOnChange = (e) => {
+      if(isFinished) return;
+      if(!isRunning) setIsRunning(true);
+      setText(e.target.value);
+    };
 
-    let count = 0;
+    const correctChars = text.split("").filter((char, i) => char === quote.quote[i]).length;
 
-    for (const word of text.split(" ")) {
-      if (word !== "") count++;
-    }
-
-
+    const accuracy = text.length === 0 ? 100 : Math.round((correctChars / text.length) * 100);
+    const minutesElapsed = (60 - timeLeft) / 60;
+    const wpm = minutesElapsed === 0 ? 0 : Math.round(correctChars / 5 / minutesElapsed);
 
     return (
       <>
         <p>{quote.quote.split("").map((char, i) => {
             let className = "text-gray-600";
+            
             if (i < text.length) {
-              className = text[i] === char ? "text-green-400" : "text-red-600"
+              className = text[i] === char ? "text-green-400" : "text-red-600";
             }
             return (
               <span key={i} className={className}>{char}</span>
@@ -73,8 +92,12 @@ export default function Typing() {
           type="text"
           value={text}
           onChange={handleOnChange}
+          disabled={isFinished}
+          maxLength={quote.quote.length}
           />
-          <p>WPM: {count}</p>
+          <p>WPM: {wpm}</p>
+          <p>Accuracy: {accuracy}%</p>
+          {isFinished && <button onClick={getQuote}>Retry</button>}
       </>
-    )
+    );
 }
