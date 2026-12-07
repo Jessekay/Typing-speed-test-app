@@ -48,6 +48,12 @@ export default function Typing() {
 
     const handleOnChange = (e) => (setText(e.target.value))
 
+    let count = 0;
+
+    for (const word of text.split(" ")) {
+      if (word !== "") count++;
+    }
+
     return (
       <>
         <p>{quote.quote}</p>
@@ -58,6 +64,7 @@ export default function Typing() {
           value={text}
           onChange={handleOnChange}
           />
+          <p>WPM: {count}</p>
       </>
     )
 }
