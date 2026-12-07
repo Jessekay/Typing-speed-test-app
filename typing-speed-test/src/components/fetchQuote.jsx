@@ -54,9 +54,19 @@ export default function Typing() {
       if (word !== "") count++;
     }
 
+
+
     return (
       <>
-        <p>{quote.quote}</p>
+        <p>{quote.quote.split("").map((char, i) => {
+            let className = "text-gray-600";
+            if (i < text.length) {
+              className = text[i] === char ? "text-green-400" : "text-red-600"
+            }
+            return (
+              <span key={i} className={className}>{char}</span>
+            )
+        })}</p>
         <p>{quote.author}</p>
 
         <input 
